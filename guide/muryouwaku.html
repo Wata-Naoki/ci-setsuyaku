@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GitHub Actionsの無料枠が月の途中でなくなるとき、見る順番｜CI節約診断</title><meta name="description" content="テストを減らす前に、余計に動いている回から止めます。効きやすく、危なくない順に並べました。">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<link rel="canonical" href="https://wata-naoki.github.io/ci-setsuyaku/guide/muryouwaku.html"><meta property="og:title" content="GitHub Actionsの無料枠が月の途中でなくなるとき、見る順番｜CI節約診断"><meta property="og:description" content="テストを減らす前に、余計に動いている回から止めます。効きやすく、危なくない順に並べました。"><meta property="og:type" content="website"><meta property="og:url" content="https://wata-naoki.github.io/ci-setsuyaku/guide/muryouwaku.html"><meta name="twitter:card" content="summary">
+<link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="stylesheet" href="../style.css"></head>
+<body><header><a class="brand" href="../">CI節約診断</a></header><main><article><h1>GitHub Actionsの無料枠が月の途中でなくなるとき、見る順番</h1><p>テストを消す前に、<b>見る人がいない回</b>を止めます。上から順に、危なくないものを並べました。</p>
+<h2>1. 古い回を止める</h2><p>PRに続けてpushすると、前のコミットのテストも最後まで動きます。<code>concurrency</code> と <code>cancel-in-progress</code> で止めます。</p>
+<h2>2. 二重に動くのをやめる</h2><p><code>on: [push, pull_request]</code> と書くと、PRを出したブランチへのpush1回で2回動きます。<code>push</code> は <code>main</code> だけにします。</p>
+<h2>3. 上限の時間を書く</h2><p>何も書かないと、固まったジョブは6時間動きます。macOSなら1回で$22.32です。Freeの1か月分を超えます。</p>
+<h2>4. 高いマシンの仕事を減らす</h2><p>macOSの1分は、Linuxの約10倍です。書き方のチェックや型の確認はLinuxに移し、通ってからmacOSを動かします。</p>
+<h2>5. 短いジョブをまとめる</h2><p>1分未満のジョブが並んでいるなら、1つのジョブの中に順番に書きます。数分かかるジョブは、まとめても安くなりません。</p>
+<h2>6. 重いテストを、いつ動かすか決める</h2><p>下書きのPRやpushのたびに全部を動かす必要があるかを考えます。ふだんは変更に関係するテストだけ、マージの直前に全部、という分け方があります。この場合は、<b>全部のテストが通らないとマージできない</b>ようにするところまでが1組です。ここを忘れると、mainで初めて落ちるようになります。</p>
+<h2>直す前と後を比べる</h2><p>1回の時間が短くなっても、動く回数が増えると総額は下がりません。1回の時間、動いた回数、月の総額の3つを分けて見てください。</p>
+<p><a href="../">自分の設定ファイルを診断する</a></p></article></main>
+<footer><a href="../">診断</a><a href="../privacy.html">貼った内容の扱い</a><a href="https://github.com/Wata-Naoki/ci-setsuyaku/issues">不具合・要望</a><a href="https://github.com/Wata-Naoki/ci-setsuyaku">作ったもの</a></footer></body></html>

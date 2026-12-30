@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://wata-naoki.github.io/ci-setsuyaku/sitemap.xml

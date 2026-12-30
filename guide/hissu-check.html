@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>pathsで絞ったら、必須のチェックが「保留」のままマージできなくなったとき｜CI節約診断</title><meta name="description" content="ワークフローごと飛ばすと「保留」、ジョブを if で飛ばすと「成功」。扱いの違いと直し方です。">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<link rel="canonical" href="https://wata-naoki.github.io/ci-setsuyaku/guide/hissu-check.html"><meta property="og:title" content="pathsで絞ったら、必須のチェックが「保留」のままマージできなくなったとき｜CI節約診断"><meta property="og:description" content="ワークフローごと飛ばすと「保留」、ジョブを if で飛ばすと「成功」。扱いの違いと直し方です。"><meta property="og:type" content="website"><meta property="og:url" content="https://wata-naoki.github.io/ci-setsuyaku/guide/hissu-check.html"><meta name="twitter:card" content="summary">
+<link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="stylesheet" href="../style.css"></head>
+<body><header><a class="brand" href="../">CI節約診断</a></header><main><article><h1>pathsで絞ったら、必須のチェックが「保留」のままマージできなくなったとき</h1><p>説明文だけの変更でテストを動かさないように <code>paths</code> や <code>paths-ignore</code> を付けると、PRがマージできなくなることがあります。飛ばし方によって、扱いが違うためです。</p>
+<div class="scroll"><table><thead><tr><th scope="col">飛ばし方</th><th scope="col">必須のチェック</th></tr></thead><tbody><tr><th scope="row">paths などで、ワークフローごと動かさない</th><td>「保留」のまま。マージできない</td></tr><tr><th scope="row">ジョブの if で飛ばす</th><td>「成功」の扱い。マージできる</td></tr></tbody></table></div>
+<h2>直し方</h2><p>ワークフローは毎回動かし、変わったファイルを見てからジョブを飛ばします。</p>
+<div class="code"><pre>jobs:
+  changes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      code: ${{ steps.diff.outputs.code }}
+    steps:
+      - id: diff
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          files=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR/files" --jq '.[].filename')
+          if printf '%s\n' "$files" | grep -qvE '(\.md$|^docs/)'; then echo "code=true"; else echo "code=false"; fi &gt;&gt; "$GITHUB_OUTPUT"
+  test:
+    needs: changes
+    if: ${{ needs.changes.outputs.code == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - run: npm test</pre></div>
+<p>PRで動くワークフロー用の書き方です。<code>changes</code> が失敗すると <code>test</code> も飛ばされるので、<b><code>changes</code> も必須のチェックに入れてください。</b>変わったファイルを調べるジョブにも、毎回1分の料金がかかります。テストが1分で終わるなら、分けないほうが安く済みます。</p>
+<p>出どころ: <a href="https://docs.github.com/ja/actions/reference/workflows-and-actions/workflow-syntax">ワークフローの構文</a>、<a href="https://docs.github.com/ja/actions/how-tos/write-workflows/choose-when-workflows-run/control-jobs-with-conditions">条件でジョブを動かす</a></p>
+<p><a href="../">自分の設定ファイルを診断する</a></p></article></main>
+<footer><a href="../">診断</a><a href="../privacy.html">貼った内容の扱い</a><a href="https://github.com/Wata-Naoki/ci-setsuyaku/issues">不具合・要望</a><a href="https://github.com/Wata-Naoki/ci-setsuyaku">作ったもの</a></footer></body></html>
