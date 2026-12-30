@@ -92,3 +92,7 @@ test('実行の記録の集計', () => {
   assert.equal(summarize([]).total, 0);
 });
 test('コマンドに変な文字を混ぜない', () => { assert.ok(command('a/b; rm -rf ~').includes('OWNER/REPO')); assert.ok(command('me/app').includes('-R me/app')); });
+test('対策済みの所は指摘しない', () => {
+  const t = 'on: pull_request\njobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n      - run: git diff origin/main --name-only\n  ios:\n    needs: a\n    runs-on: macos-15\n';
+  assert.ok(!ids(t).includes('paths') && !ids(t).includes('runner'));
+});

@@ -123,7 +123,7 @@ export function analyze(name, text) {
   // 高いマシン
   for (const j of own) {
     const pricey = j.runners.filter((r) => ['windows', 'mac', 'macLarge', 'macXlarge'].includes(r));
-    if (pricey.length && (pr || 'push' in on)) {
+    if (pricey.length && !j.raw.needs && (pr || 'push' in on)) {
       const top = pricey.sort((a, b) => RUNNERS[b].usd - RUNNERS[a].usd)[0];
       add({ id: 'runner', level: top === 'windows' ? 'low' : 'high', jobs: [j.id], title: `${RUNNERS[top].name}は、1分の料金がLinuxの約${(RUNNERS[top].usd / 0.006).toFixed(top === 'windows' ? 1 : 0)}倍`,
         why: 'Linuxでもできる確認（書き方のチェック、型の確認、単体テストなど）は、Linuxへ移すとその分がそのまま安くなります。',
@@ -147,7 +147,7 @@ export function analyze(name, text) {
 
   // 関係ない変更
   const filtered = (t) => isObj(t) && (t.paths || t['paths-ignore']);
-  const usesFilter = own.some((j) => arr(j.raw.steps).some((s) => /paths-filter|changed-files/.test(String(s?.uses ?? ''))));
+  const usesFilter = own.some((j) => arr(j.raw.steps).some((s) => /paths-filter|changed-files/.test(String(s?.uses ?? '')) || /git diff .*--name-only|\/pulls\/.*\/files|gh pr diff/.test(String(s?.run ?? ''))));
   if ((pr && !filtered(on.pull_request) && !usesFilter)) add({
     id: 'paths', level: 'mid', title: '説明文だけの変更でも、全部のテストが動く',
     why: 'READMEや画像だけの変更でも同じ料金がかかります。関係するファイルが変わったときだけ動かします。',
