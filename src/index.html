@@ -1,0 +1,23 @@
+<h1>GitHub Actionsの<wbr>料金の無駄を<wbr>見つけます</h1>
+<p class="lead">設定ファイルを貼ると、余計に動いている所と直し方が出ます。診断はこの画面の中だけで行い、貼った内容はどこにも送りません。登録もいりません。</p>
+<div class="desk">
+<section class="sheet" aria-labelledby="h-in"><h2 id="h-in">設定ファイルを貼る</h2>
+<label for="yaml"><code>.github/workflows</code> の中の .yml</label>
+<textarea id="yaml" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="name: CI&#10;on: [push, pull_request]&#10;jobs:&#10;  …"></textarea>
+<div class="row"><button type="button" id="sample">例で試す</button><button type="button" class="plain" id="clear">消す</button></div>
+<p><label for="pick">ファイルを選ぶ（いくつでも）</label><br><input type="file" id="pick" multiple accept=".yml,.yaml"></p><p class="note" id="files" aria-live="polite"></p></section>
+<section class="sheet" id="result" aria-live="polite" aria-label="診断の結果"></section></div>
+<section class="sheet" id="estimate" hidden aria-labelledby="h-est"><h2 id="h-est">1か月の料金の目安</h2>
+<p>時間と回数は仮の数字です。ふだんの数字に直してください。ジョブが条件で飛ばされる分は考えていません。</p>
+<div class="row"><label for="runs">1か月に動く回数</label><input type="number" id="runs" min="0" value="300" inputmode="numeric"><label for="plan">プラン</label><select id="plan"><option value="free">Free</option><option value="pro">Pro</option><option value="team">Team</option><option value="enterprise">Enterprise Cloud</option></select></div>
+<div class="scroll"><table><thead><tr><th scope="col">ジョブ</th><th scope="col">マシン</th><th scope="col">本数</th><th scope="col">1回の分</th><th scope="col" class="num">料金</th></tr></thead><tbody id="jobs"></tbody></table></div>
+<p class="sum" id="sum"></p><p id="over" aria-live="polite"></p>
+<p class="note">非公開リポジトリの場合です。公開リポジトリでは、標準のマシンは無料です。単価は{{CHECKED}}に<a href="https://docs.github.com/ja/billing/reference/actions-runner-pricing" target="_blank" rel="noopener">GitHubの料金表</a>で確認しました。</p></section>
+<section class="sheet" aria-labelledby="h-his"><h2 id="h-his">実行の記録から、本当の無駄を見る</h2>
+<p>直近200回の記録を貼ると、切り上げで払った分や、料金の大きいジョブが分かります。<a href="https://cli.github.com/" target="_blank" rel="noopener">GitHub CLI</a>（gh）が入ったパソコンで、下のコマンドを動かしてください。読むだけで、何も変えません。</p>
+<p><label for="repo">リポジトリ</label><br><input id="repo" placeholder="OWNER/REPO" autocapitalize="off" spellcheck="false" autocomplete="off"></p>
+<div class="code"><pre class="cmd" id="cmd"></pre><button type="button" class="plain" id="copycmd">コマンドをコピー</button></div>
+<label for="tsv">できた ci-jobs.tsv の中身を貼る</label><textarea id="tsv" spellcheck="false"></textarea>
+<p><label for="tsvfile">またはファイルを選ぶ</label><br><input type="file" id="tsvfile" accept=".tsv,.txt"></p><div id="bill" aria-live="polite"></div></section>
+<section class="sheet"><h2>読みもの</h2><ul>{{GUIDES}}</ul></section>
+<script type="module" src="app.js"></script>

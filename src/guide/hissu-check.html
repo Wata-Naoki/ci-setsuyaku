@@ -1,0 +1,32 @@
+<!-- title: pathsで絞ったら、必須のチェックが「保留」のままマージできなくなったとき -->
+<!-- desc: ワークフローごと飛ばすと「保留」、ジョブを if で飛ばすと「成功」。扱いの違いと直し方です。 -->
+<p>説明文だけの変更でテストを動かさないように <code>paths</code> や <code>paths-ignore</code> を付けると、PRがマージできなくなることがあります。飛ばし方によって、扱いが違うためです。</p>
+<div class="scroll"><table><thead><tr><th scope="col">飛ばし方</th><th scope="col">必須のチェック</th></tr></thead><tbody><tr><th scope="row">paths などで、ワークフローごと動かさない</th><td>「保留」のまま。マージできない</td></tr><tr><th scope="row">ジョブの if で飛ばす</th><td>「成功」の扱い。マージできる</td></tr></tbody></table></div>
+<h2>直し方</h2><p>ワークフローは毎回動かし、変わったファイルを見てからジョブを飛ばします。</p>
+<div class="code"><pre>jobs:
+  changes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      code: ${{ steps.diff.outputs.code }}
+    steps:
+      - id: diff
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          files=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR/files" --jq '.[].filename')
+          if printf '%s\n' "$files" | grep -qvE '(\.md$|^docs/)'; then echo "code=true"; else echo "code=false"; fi &gt;&gt; "$GITHUB_OUTPUT"
+  test:
+    needs: changes
+    if: ${{ needs.changes.outputs.code == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - run: npm test</pre></div>
+<p>PRで動くワークフロー用の書き方です。<code>changes</code> が失敗すると <code>test</code> も飛ばされるので、<b><code>changes</code> も必須のチェックに入れてください。</b>変わったファイルを調べるジョブにも、毎回1分の料金がかかります。テストが1分で終わるなら、分けないほうが安く済みます。</p>
+<p>出どころ: <a href="https://docs.github.com/ja/actions/reference/workflows-and-actions/workflow-syntax">ワークフローの構文</a>、<a href="https://docs.github.com/ja/actions/how-tos/write-workflows/choose-when-workflows-run/control-jobs-with-conditions">条件でジョブを動かす</a></p>
